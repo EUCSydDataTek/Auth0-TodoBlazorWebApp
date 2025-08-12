@@ -1,0 +1,117 @@
+﻿@page "/todo"
+
+@inject ITodoService todoService
+@inject IToastService toastService
+
+<h3>Todo App</h3>
+
+    <div class="col-5">
+        <button @onclick="AddTodoItem" class="btn btn-primary">
+            <span class="oi oi-plus" aria-hidden="true"></span>
+            Add Todo
+        </button>
+    </div>
+
+<div class="mt-3">
+    <TodoList TodoItems="@TodoItems"
+              UpdateTodo="@UpdateTodo"
+              EditTodo="@EditTodo"
+              DeleteTodo="@DeleteTodo">
+    </TodoList>
+</div>
+
+@code
+{
+    public List<TodoItem>? TodoItems { get; set; }
+
+    [CascadingParameter]
+    public IModalService? Modal { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await Task.Delay(3000);
+        TodoItems = (await todoService.GetAsync())?.ToList();
+    }
+
+    #region New TodoItem
+    async Task AddTodoItem()
+    {
+        var formModal = Modal!.Show<TodoNewForm>("Add Todo");
+        var result = await formModal.Result;
+
+        if (result.Cancelled)
+        {
+            toastService.ShowWarning("Add is cancelled!");
+        }
+        else
+        {
+            Console.WriteLine(result.Data);
+            await AddTodo(result.Data as TodoItem);
+        }
+    }
+
+    private async Task AddTodo(TodoItem? newTodo)
+    {
+        if (newTodo is not null)
+        {
+            await todoService.CreateAsync(newTodo);
+            TodoItems = (await todoService.GetAsync())?.ToList();
+            toastService.ShowSuccess("TodoItem added!");
+        }
+    }
+    #endregion
+
+
+    #region Edit TodoItem
+    private async Task EditTodo(TodoItem todoItem)
+    {
+        ModalParameters parameters = new ModalParameters();
+        parameters.Add(nameof(TodoItem), todoItem);
+
+        var formModal = Modal!.Show<TodoEditForm>("Edit TodoItem", parameters);
+        var result = await formModal.Result;
+
+        if (result.Cancelled)
+        {
+            toastService.ShowWarning("Edit is cancelled!");
+        }
+        else
+        {
+            await todoService.Update(result.Data as TodoItem);
+            toastService.ShowInfo("TodoItem is Edited!");
+        }
+    }
+    #endregion
+
+    #region Delete TodoItem
+    private async Task DeleteTodo(TodoItem? todoItem)
+    {
+        ModalParameters parameters = new ModalParameters();
+        parameters.Add(nameof(TodoItem), todoItem);
+
+        var formModal = Modal!.Show<TodoDeleteForm>("Delete TodoItem", parameters);
+        var result = await formModal.Result;
+
+        if (result.Cancelled)
+        {
+            toastService.ShowWarning("Delele is cancelled!");
+        }
+        else
+        {
+            await todoService.Delete(todoItem!.Id);
+            TodoItems = (await todoService.GetAsync())?.ToList();
+            toastService.ShowInfo("TodoItem is Deleted!");
+        }
+    }
+    #endregion
+
+    #region Mark as Done
+    private async Task UpdateTodo(TodoItem todoItem)
+    {
+
+        await todoService.Update(todoItem);
+        TodoItems = (await todoService.GetAsync())?.ToList();
+        toastService.ShowInfo("TodoItem is Done!");
+    }
+    #endregion
+}

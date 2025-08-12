@@ -1,0 +1,84 @@
+﻿@inject IToastService toastService
+
+@if (TodoItems is not null)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Completed</th>
+                <th>Description</th>
+                <th>Priority</th>
+                <th>CreatedTime</th>
+                <th>Id</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in TodoItems!)
+            {
+                <tr>
+                    <td><input type="checkbox" checked="@item.Completed" @onchange="_ => ToggleDone(item)"></td>
+
+                    <td>@item.Description </td>
+                    <td>@item.Priority </td>
+                    <td>@item.CreatedTime.ToLocalTime() </td>
+                    <td>@item.Id</td>
+                    <td>
+
+                        <button class="btn btn-light" @onclick="() => OnEditTodoItem(item)">
+                            <span class="bi bi-pencil"></span>
+                        </button>
+
+                    </td>
+                    <td>
+
+                        <button class="btn btn-light" @onclick="() => OnDeleteTodoItem(item)">
+                            <span class="bi bi-x"></span>
+                        </button>
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="d-flex justify-content-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
+
+@code
+{
+    [Parameter]
+    public List<TodoItem>? TodoItems { get; set; }
+
+    [Parameter]
+    public EventCallback<TodoItem> UpdateTodo { get; set; }
+
+    [Parameter]
+    public EventCallback<TodoItem> EditTodo { get; set; }
+
+    [Parameter]
+    public EventCallback<TodoItem> DeleteTodo { get; set; }
+
+    private void ToggleDone(TodoItem todoItem)
+    {
+        todoItem.Completed = !todoItem.Completed;
+        UpdateTodo.InvokeAsync(todoItem);
+    }
+
+    private void OnEditTodoItem(TodoItem todoItem)
+    {
+        EditTodo.InvokeAsync(todoItem);
+    }
+
+    private void OnDeleteTodoItem(TodoItem todoItem)
+    {
+        DeleteTodo.InvokeAsync(todoItem);
+    }
+}

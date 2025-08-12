@@ -1,0 +1,50 @@
+﻿@using Blazored.Modal
+@using Blazored.Modal.Services
+@using TodoWebApp.Models
+<EditForm Model="@todoItem" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="row mb-3">
+        <label for="description" class="col-sm-3 col-form-label">Description</label>
+        <div class="col-sm-9">
+            <InputText id="description" class="form-control" placeholder="Todo Item" @bind-Value="todoItem.Description" />
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label for="priority" class="col-sm-3 col-form-label">Priority</label>
+        <div class=col-sm-9>
+            <InputSelect id="priority" @bind-Value="todoItem.Priority" class="form-select">
+                <option selected>Choose...</option>
+                @foreach (PriorityLevel item in Enum.GetValues(typeof(PriorityLevel)))
+                {
+                    <option>@item</option>
+                }
+            </InputSelect>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+    <button @onclick="Cancel" class="btn btn-secondary">Cancel</button>
+</EditForm>
+
+
+@code
+{
+    [Parameter]
+    public TodoItem todoItem { get; set; }
+
+    [CascadingParameter]
+    BlazoredModalInstance? ModalInstance { get; set; }
+
+    void HandleValidSubmit()
+    {
+        ModalInstance!.CloseAsync(ModalResult.Ok<TodoItem>(todoItem));
+    }
+
+    void Cancel()
+    {
+        ModalInstance!.CancelAsync();
+    }
+}
