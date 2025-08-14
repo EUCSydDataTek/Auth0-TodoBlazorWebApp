@@ -10,15 +10,19 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+// Typed HttpClient for TodoService - https://learn.microsoft.com/en-us/aspnet/core/blazor/call-web-api?view=aspnetcore-9.0#typed-httpclient
 builder.Services.AddHttpClient<ITodoService, TodoService>(client =>
 {
     client.BaseAddress = new Uri(AppConstants.BaseUrl);
 });
 
+
+// Blazored Repos: https://github.com/Blazored
 builder.Services.AddBlazoredToast();
 builder.Services.AddBlazoredModal();
 
 var app = builder.Build();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
